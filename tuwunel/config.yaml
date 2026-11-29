@@ -1,0 +1,22 @@
+name: Tuwunel Matrix
+version: "2.1.0"
+slug: tuwunel
+description: Matrix-Homeserver (Tuwunel) für die Familie
+url: https://github.com/matrix-construct/tuwunel
+arch:
+  - aarch64
+init: false
+startup: services
+boot: auto
+backup: hot
+map:
+  - share:rw
+# Nicht-geheime Einstellungen. Geheimnisse (Registrierungs-Token) stehen in
+# /share/tuwunel/tuwunel.toml auf dem Home Assistant – NICHT in diesem Repository.
+environment:
+  TUWUNEL_CONFIG: "/share/tuwunel/tuwunel.toml"
+  TUWUNEL_DATABASE_PATH: "/data/db"
+  TUWUNEL_ADDRESS: "0.0.0.0"
+  TUWUNEL_PORT: "8008"
+  TUWUNEL_DATABASE_BACKUP_PATH: "/share/tuwunel-backup"
+  TUWUNEL_DATABASE_BACKUPS_TO_KEEP: "3"

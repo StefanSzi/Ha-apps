@@ -1,0 +1,2 @@
+ARG TUWUNEL_VERSION=v2.1.0
+FROM jevolk/tuwunel:${TUWUNEL_VERSION}
