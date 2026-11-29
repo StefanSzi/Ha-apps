@@ -1,0 +1,60 @@
+name: Tuwunel-Version aktualisieren
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # täglich 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Neueste Tuwunel-Version ermitteln
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/matrix-construct/tuwunel/releases/latest --jq .tag_name)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "Neueste Version: $tag"
+
+      - name: Prüfen, ob das Docker-Image schon da ist
+        id: image
+        run: |
+          tag="${{ steps.latest.outputs.tag }}"
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            "https://hub.docker.com/v2/repositories/jevolk/tuwunel/tags/$tag")
+          echo "Docker Hub antwortet $code für $tag"
+          if [ "$code" = "200" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Versionsnummern anpassen
+        if: steps.image.outputs.ok == 'true'
+        id: bump
+        run: |
+          tag="${{ steps.latest.outputs.tag }}"
+          ver="${{ steps.latest.outputs.version }}"
+          current=$(grep -oP '^version: "\K[^"]+' tuwunel/config.yaml)
+          if [ "$current" = "$ver" ]; then
+            echo "Schon aktuell ($current)."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          sed -i "s/^version: \".*\"/version: \"$ver\"/" tuwunel/config.yaml
+          sed -i "s/^  TUWUNEL_VERSION: .*/  TUWUNEL_VERSION: $tag/" tuwunel/build.yaml
+          sed -i "s/^ARG TUWUNEL_VERSION=.*/ARG TUWUNEL_VERSION=$tag/" tuwunel/Dockerfile
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "Aktualisiert: $current -> $ver"
+
+      - name: Änderung speichern
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Tuwunel ${{ steps.latest.outputs.tag }}"
+          git push
