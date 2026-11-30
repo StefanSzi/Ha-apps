@@ -1,5 +1,5 @@
 name: Tuwunel Matrix
-version: "2.1.0"
+version: "2.1.0.1"
 slug: tuwunel
 description: Matrix-Homeserver (Tuwunel) für die Familie
 url: https://github.com/matrix-construct/tuwunel
@@ -9,6 +9,10 @@ init: false
 startup: services
 boot: auto
 backup: hot
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:shield-account
+panel_title: Matrix-Admin
 map:
   - share:rw
 # Nicht-geheime Einstellungen. Geheimnisse (Registrierungs-Token) stehen in
