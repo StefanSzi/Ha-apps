@@ -12,7 +12,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
 
       - name: Neueste Tuwunel-Version ermitteln
         id: latest
@@ -39,7 +39,8 @@ jobs:
         run: |
           tag="${{ steps.latest.outputs.tag }}"
           ver="${{ steps.latest.outputs.version }}"
-          current=$(grep -oP '^version: "\K[^"]+' tuwunel/config.yaml)
+          # Vergleich über build.yaml, damit eigene App-Änderungen (z. B. 2.1.0.1) nicht stören
+          current=$(grep -oP '^  TUWUNEL_VERSION: v\K\S+' tuwunel/build.yaml)
           if [ "$current" = "$ver" ]; then
             echo "Schon aktuell ($current)."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -57,4 +58,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Tuwunel ${{ steps.latest.outputs.tag }}"
+          git pull --rebase
           git push
