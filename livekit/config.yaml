@@ -1,0 +1,21 @@
+name: LiveKit (Matrix-Anrufe)
+version: "1.10.0"
+slug: livekit
+description: Medienserver für Sprach- und Videoanrufe in Element X (über Tuwunel)
+url: https://github.com/livekit/livekit
+arch:
+  - aarch64
+init: false
+startup: services
+boot: auto
+map:
+  - share:rw
+# 7880 (Signalisierung) läuft nur intern über NGINX und wird nicht freigegeben.
+ports:
+  7881/tcp: 7881
+  7882/udp: 7882
+ports_description:
+  7881/tcp: Medien über TCP (Ausweichweg)
+  7882/udp: Medien über UDP (Audio/Video)
+# Schlüssel werden beim ersten Start auf dem Home Assistant erzeugt
+# (/share/livekit/keys.env) und stehen NICHT in diesem Repository.
