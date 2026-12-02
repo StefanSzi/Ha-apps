@@ -3,6 +3,7 @@ FROM jevolk/tuwunel:${TUWUNEL_VERSION} AS tuwunel
 
 FROM alpine:3.22
 ARG TUWUNEL_ADMIN_VERSION=v0.1.0
+ARG NTFY_VERSION=v2.38.2
 RUN apk add --no-cache nginx ca-certificates curl
 
 # Tuwunel-Programm aus dem offiziellen Image übernehmen (statisch gelinkt)
@@ -20,6 +21,13 @@ RUN set -e; v="${TUWUNEL_ADMIN_VERSION#v}"; mkdir -p /tmp/ta; \
     find /tmp/ta -type f -name tuwunel-admin -exec cp {} /usr/local/bin/tuwunel-admin \; ; \
     chmod +x /usr/local/bin/tuwunel-admin; rm -rf /tmp/ta; \
     test -x /usr/local/bin/tuwunel-admin
+
+# ntfy (Push-Gateway für Matrix/UnifiedPush, fertiges ARM-Programm)
+RUN set -e; v="${NTFY_VERSION#v}"; mkdir -p /tmp/ntfy; \
+    curl -fsSL "https://github.com/binwiederhier/ntfy/releases/download/${NTFY_VERSION}/ntfy_${v}_linux_arm64.tar.gz" | tar -xz -C /tmp/ntfy; \
+    find /tmp/ntfy -type f -name ntfy -exec cp {} /usr/local/bin/ntfy \; ; \
+    chmod +x /usr/local/bin/ntfy; rm -rf /tmp/ntfy; \
+    /usr/local/bin/ntfy --help >/dev/null
 
 COPY rootfs /
 RUN chmod +x /run.sh
