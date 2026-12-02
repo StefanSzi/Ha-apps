@@ -1,0 +1,66 @@
+name: ntfy-Version aktualisieren
+
+on:
+  schedule:
+    - cron: "37 3 * * *"   # täglich 03:37 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Neueste ntfy-Version ermitteln
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/binwiederhier/ntfy/releases/latest --jq .tag_name)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          ver="${tag#v}"
+          if gh api repos/binwiederhier/ntfy/releases/latest --jq '.assets[].name' | grep -qx "ntfy_${ver}_linux_arm64.tar.gz"; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Neueste Version: $tag"
+
+      - name: Versionsnummern anpassen
+        if: steps.latest.outputs.ok == 'true'
+        id: bump
+        run: |
+          tag="${{ steps.latest.outputs.tag }}"
+          current=$(grep -oP '^  NTFY_VERSION: \K\S+' tuwunel/build.yaml)
+          if [ "$current" = "$tag" ]; then
+            echo "Schon aktuell ($current)."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          sed -i "s/^  NTFY_VERSION: .*/  NTFY_VERSION: $tag/" tuwunel/build.yaml
+          sed -i "s/^ARG NTFY_VERSION=.*/ARG NTFY_VERSION=$tag/" tuwunel/Dockerfile
+          # App-Version hochzählen, damit Home Assistant das Update anbietet
+          python3 - <<'PY'
+          import re
+          p = "tuwunel/config.yaml"
+          s = open(p).read()
+          m = re.search(r'^version: "([^"]+)"', s, re.M)
+          parts = m.group(1).split(".")
+          parts = parts + ["1"] if len(parts) == 3 else parts[:-1] + [str(int(parts[-1]) + 1)]
+          s = s.replace(m.group(0), 'version: "%s"' % ".".join(parts), 1)
+          open(p, "w").write(s)
+          PY
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "Aktualisiert: $current -> $tag"
+
+      - name: Änderung speichern
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "ntfy ${{ steps.latest.outputs.tag }}"
+          git pull --rebase
+          git push
