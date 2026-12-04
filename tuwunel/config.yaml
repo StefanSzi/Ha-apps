@@ -1,5 +1,5 @@
 name: Tuwunel Matrix
-version: "2.1.0.4"
+version: "2.1.0.5"
 slug: tuwunel
 description: Matrix-Homeserver (Tuwunel) für die Familie
 url: https://github.com/matrix-construct/tuwunel
