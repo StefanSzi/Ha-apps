@@ -3,7 +3,7 @@ FROM jevolk/tuwunel:${TUWUNEL_VERSION} AS tuwunel
 
 FROM alpine:3.22
 ARG TUWUNEL_ADMIN_VERSION=v0.1.0
-ARG NTFY_VERSION=v2.38.3
+ARG NTFY_VERSION=v2.38.4
 RUN apk add --no-cache nginx ca-certificates curl
 
 # Tuwunel-Programm aus dem offiziellen Image übernehmen (statisch gelinkt)
