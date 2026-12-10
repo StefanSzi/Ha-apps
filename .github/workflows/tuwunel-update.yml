@@ -49,6 +49,18 @@ jobs:
           sed -i "s/^version: \".*\"/version: \"$ver\"/" tuwunel/config.yaml
           sed -i "s/^  TUWUNEL_VERSION: .*/  TUWUNEL_VERSION: $tag/" tuwunel/build.yaml
           sed -i "s/^ARG TUWUNEL_VERSION=.*/ARG TUWUNEL_VERSION=$tag/" tuwunel/Dockerfile
+          # Eintrag mit Link zu den Tuwunel-Release-Notes vorn in die CHANGELOG.md setzen
+          if ! grep -q "^## $ver\$" tuwunel/CHANGELOG.md; then
+            awk -v ver="$ver" -v tag="$tag" '
+              { print }
+              /^https:\/\/github.com\/matrix-construct\/tuwunel\/releases$/ && !done {
+                print ""
+                print "## " ver
+                print "- Tuwunel auf " tag " aktualisiert: https://github.com/matrix-construct/tuwunel/releases/tag/" tag
+                done = 1
+              }' tuwunel/CHANGELOG.md > /tmp/changelog.md
+            mv /tmp/changelog.md tuwunel/CHANGELOG.md
+          fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "Aktualisiert: $current -> $ver"
 
