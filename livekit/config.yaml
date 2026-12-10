@@ -1,5 +1,5 @@
 name: LiveKit (Matrix-Anrufe)
-version: "1.13.11"
+version: "1.14.0"
 slug: livekit
 description: Medienserver für Sprach- und Videoanrufe in Element X (über Tuwunel)
 url: https://github.com/livekit/livekit
