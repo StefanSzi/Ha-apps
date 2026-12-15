@@ -1,4 +1,4 @@
-ARG TUWUNEL_VERSION=v2.1.0
+ARG TUWUNEL_VERSION=v2.1.1
 FROM jevolk/tuwunel:${TUWUNEL_VERSION} AS tuwunel
 
 FROM alpine:3.22
